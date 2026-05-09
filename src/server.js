@@ -1,13 +1,18 @@
 import { execFile, spawn } from "node:child_process";
 import { createReadStream, existsSync } from "node:fs";
 import { createServer } from "node:http";
-import { extname, join, normalize, relative, resolve } from "node:path";
+import { dirname, extname, join, normalize, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { randomUUID } from "node:crypto";
-import { detectDiscordInstall, detectDiscordInstalls } from "./injector.js";
+import { createOptions, detectDiscordInstall, detectDiscordInstalls, run } from "./injector.js";
 
-const __dirname = fileURLToPath(new URL(".", import.meta.url));
-const rootDir = resolve(__dirname, "..");
+const currentDir = typeof __dirname === "string"
+  ? __dirname
+  : fileURLToPath(new URL(".", import.meta.url));
+const entryDir = process.pkg?.defaultEntrypoint
+  ? dirname(process.pkg.defaultEntrypoint)
+  : currentDir;
+const rootDir = resolve(entryDir, "..");
 const publicDir = join(rootDir, "public");
 const jobs = new Map();
 
@@ -55,8 +60,11 @@ const server = createServer(async (request, response) => {
 });
 
 server.listen(port, host, () => {
+  const url = `http://${host}:${port}`;
   console.log(`Equicord User Plugin Injector UI`);
-  console.log(`Open http://${host}:${port}`);
+  console.log(`Serving UI from ${publicDir}`);
+  console.log(`Open ${url}`);
+  openBrowser(url);
 });
 
 async function createJob(request, response) {
@@ -72,25 +80,22 @@ async function createJob(request, response) {
   };
 
   jobs.set(id, job);
-  appendLog(job, `$ node ./src/cli.js ${args.map(quoteArg).join(" ")}`);
+  appendLog(job, `$ injector ${args.map(quoteArg).join(" ")}`);
 
-  const child = spawn(process.execPath, [join(rootDir, "src", "cli.js"), ...args], {
-    cwd: rootDir,
-    shell: false
-  });
-
-  child.stdout.on("data", (chunk) => appendLog(job, chunk.toString()));
-  child.stderr.on("data", (chunk) => appendLog(job, chunk.toString()));
-  child.on("error", (error) => {
-    job.status = "failed";
-    appendLog(job, `Failed to start job: ${error.message}`);
-    emitJob(job, "done", { status: job.status });
-  });
-  child.on("close", (code) => {
-    job.status = code === 0 ? "completed" : "failed";
-    job.exitCode = code;
-    appendLog(job, `Process exited with code ${code}.`);
-    emitJob(job, "done", { status: job.status, exitCode: code });
+  queueMicrotask(async () => {
+    try {
+      await run(createOptions(args), (line) => appendLog(job, line));
+      job.status = "completed";
+      job.exitCode = 0;
+      appendLog(job, "Process exited with code 0.");
+      emitJob(job, "done", { status: job.status, exitCode: 0 });
+    } catch (error) {
+      job.status = "failed";
+      job.exitCode = 1;
+      appendLog(job, `Error: ${error.message || "Unexpected injector failure"}`);
+      appendLog(job, "Process exited with code 1.");
+      emitJob(job, "done", { status: job.status, exitCode: 1 });
+    }
   });
 
   sendJson(response, 202, { id });
@@ -283,4 +288,23 @@ function sendJson(response, status, data) {
 
 function quoteArg(arg) {
   return /\s/.test(arg) ? `"${arg.replace(/"/g, '\\"')}"` : arg;
+}
+
+function openBrowser(url) {
+  if (process.env.EUPI_NO_OPEN === "1") {
+    return;
+  }
+
+  const command = process.platform === "win32"
+    ? ["cmd.exe", ["/c", "start", "", url]]
+    : process.platform === "darwin"
+      ? ["open", [url]]
+      : ["xdg-open", [url]];
+
+  const child = spawn(command[0], command[1], {
+    detached: true,
+    stdio: "ignore",
+    windowsHide: true
+  });
+  child.unref();
 }

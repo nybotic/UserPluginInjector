@@ -10,7 +10,14 @@
   "scripts": {
     "start": "node ./src/cli.js",
     "ui": "node ./src/server.js",
+    "build:server": "esbuild ./src/server.js --bundle --platform=node --format=cjs --outfile=./build/server.cjs",
+    "build:exe": "npm run build:server && pkg ./build/server.cjs --targets node22-win-x64 --fallback-to-source --config package.json --output ./dist/UserPluginInjector.exe",
     "check": "node --check ./src/cli.js && node --check ./src/injector.js && node --check ./src/server.js"
+  },
+  "pkg": {
+    "assets": [
+      "public/**/*"
+    ]
   },
   "keywords": [
     "equicord",
@@ -21,5 +28,9 @@
   "license": "MIT",
   "engines": {
     "node": ">=18.0.0"
+  },
+  "devDependencies": {
+    "@yao-pkg/pkg": "^6.19.0",
+    "esbuild": "^0.28.0"
   }
 }

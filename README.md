@@ -17,6 +17,8 @@ It follows Equicord's user plugin layout: every plugin is installed as
 - Git
 - pnpm
 
+For the Windows release `.exe`, Node.js is bundled, but Git and pnpm still need to be installed because the injector uses them to clone repositories and build Equicord.
+
 ## Usage
 
 From this folder:
@@ -32,7 +34,18 @@ npm run ui
 ```
 
 Then open `http://127.0.0.1:3897`.
-The UI includes browse buttons for local plugin folders, Equicord paths, clone targets, and Discord install paths. When the Discord path is blank, the injector auto-detects installed Discord branches from the current user's environment.
+The UI includes browse buttons for local plugin folders, existing Equicord checkouts, and Discord install paths. When the Discord path is blank, the injector auto-detects installed Discord branches from the current user's environment.
+
+## Windows EXE
+
+Download `UserPluginInjector.exe` from the latest GitHub release and run it. It starts the local UI server and opens the browser automatically.
+
+Build the executable locally:
+
+```sh
+npm install
+npm run build:exe
+```
 
 After installing/linking globally:
 

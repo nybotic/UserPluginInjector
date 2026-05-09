@@ -328,8 +328,8 @@ function runCommand(command, args, cwd, log) {
       stdio: ["ignore", "pipe", "pipe"]
     });
 
-    child.stdout.on("data", (chunk) => process.stdout.write(chunk));
-    child.stderr.on("data", (chunk) => process.stderr.write(chunk));
+    child.stdout.on("data", (chunk) => log(chunk.toString()));
+    child.stderr.on("data", (chunk) => log(chunk.toString()));
     child.on("error", reject);
     child.on("close", (code) => {
       if (code === 0) {
