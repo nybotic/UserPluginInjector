@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Equicord User Plugin Injector</title>
+    <link rel="stylesheet" href="/styles.css">
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js" defer></script>
+    <script src="/app.js" type="module"></script>
+  </head>
+  <body>
+    <main class="app-shell">
+      <section class="workspace">
+        <div class="title-row">
+          <div>
+            <p class="eyebrow">Equicord</p>
+            <h1>User Plugin Injector</h1>
+          </div>
+          <div class="status-pill" id="statusPill">
+            <i data-lucide="circle-dot"></i>
+            Ready
+          </div>
+        </div>
+
+        <form id="injectForm" class="tool-grid">
+          <section class="panel sources-panel">
+            <div class="panel-heading">
+              <i data-lucide="git-branch"></i>
+              <h2>Plugin sources</h2>
+              <button class="icon-button" type="button" data-browse-append="sources" aria-label="Browse plugin folder" title="Browse plugin folder">
+                <i data-lucide="folder-plus"></i>
+              </button>
+            </div>
+            <textarea id="sources" name="sources" spellcheck="false" placeholder="https://github.com/name/plugin-repo&#10;C:\Users\you\plugins\localPlugin"></textarea>
+            <div class="field-note">One GitHub/Git URL or local plugin folder per line.</div>
+          </section>
+
+          <section class="panel settings-panel">
+            <div class="panel-heading">
+              <i data-lucide="settings-2"></i>
+              <h2>Run settings</h2>
+            </div>
+
+            <section class="source-mode">
+              <div class="section-label">Equicord source</div>
+              <div class="segmented compact" role="group" aria-label="Equicord source mode">
+                <label>
+                  <input type="radio" name="equicordMode" value="auto" checked>
+                  <span>Auto</span>
+                </label>
+                <label>
+                  <input type="radio" name="equicordMode" value="existing">
+                  <span>Existing</span>
+                </label>
+              </div>
+
+              <div class="mode-copy" id="equicordModeCopy">Uses C:\Documents\Equicord, cloning it there if needed.</div>
+
+              <label class="field mode-path" id="existingEquicordField" hidden>
+                <span>Existing checkout folder</span>
+                <div class="path-row">
+                  <input id="equicordPath" name="equicordPath" type="text" placeholder="Select your Equicord folder">
+                  <button class="icon-button" type="button" data-browse-target="equicordPath" aria-label="Browse Equicord path" title="Browse Equicord path">
+                    <i data-lucide="folder-open"></i>
+                  </button>
+                </div>
+              </label>
+            </section>
+
+            <label class="field">
+              <span>Discord install path</span>
+              <div class="path-row">
+                <input id="discordLocation" name="discordLocation" type="text" placeholder="Auto-detected when blank">
+                <button class="icon-button" type="button" id="detectDiscord" aria-label="Auto-detect Discord path" title="Auto-detect Discord path">
+                  <i data-lucide="radar"></i>
+                </button>
+                <button class="icon-button" type="button" data-browse-target="discordLocation" aria-label="Browse Discord path" title="Browse Discord path">
+                  <i data-lucide="folder-open"></i>
+                </button>
+              </div>
+            </label>
+
+            <div class="segmented" role="group" aria-label="Discord branch">
+              <label>
+                <input type="radio" name="discordBranch" value="auto" checked>
+                <span>Auto</span>
+              </label>
+              <label>
+                <input type="radio" name="discordBranch" value="stable">
+                <span>Stable</span>
+              </label>
+              <label>
+                <input type="radio" name="discordBranch" value="ptb">
+                <span>PTB</span>
+              </label>
+              <label>
+                <input type="radio" name="discordBranch" value="canary">
+                <span>Canary</span>
+              </label>
+            </div>
+
+            <div class="segmented" role="group" aria-label="Dependency install mode">
+              <label>
+                <input type="radio" name="installMode" value="auto" checked>
+                <span>Auto install</span>
+              </label>
+              <label>
+                <input type="radio" name="installMode" value="always">
+                <span>Always</span>
+              </label>
+              <label>
+                <input type="radio" name="installMode" value="never">
+                <span>Never</span>
+              </label>
+            </div>
+
+            <div class="switch-grid">
+              <label class="switch">
+                <input type="checkbox" name="build" checked>
+                <span></span>
+                Build
+              </label>
+              <label class="switch">
+                <input type="checkbox" name="inject" checked>
+                <span></span>
+                Inject
+              </label>
+              <label class="switch">
+                <input type="checkbox" name="dev">
+                <span></span>
+                Dev build
+              </label>
+              <label class="switch">
+                <input type="checkbox" name="dryRun">
+                <span></span>
+                Dry run
+              </label>
+            </div>
+
+            <button class="run-button" id="runButton" type="submit">
+              <i data-lucide="play"></i>
+              Run injector
+            </button>
+          </section>
+
+          <section class="panel log-panel">
+            <div class="panel-heading">
+              <i data-lucide="terminal"></i>
+              <h2>Live output</h2>
+              <button class="icon-button" id="clearLog" type="button" aria-label="Clear output" title="Clear output">
+                <i data-lucide="trash-2"></i>
+              </button>
+            </div>
+            <pre id="logOutput" aria-live="polite">Waiting for a run...</pre>
+          </section>
+        </form>
+      </section>
+    </main>
+  </body>
+</html>

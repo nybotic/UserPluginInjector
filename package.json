@@ -1,0 +1,25 @@
+{
+  "name": "equicord-user-plugin-injector",
+  "version": "0.1.0",
+  "description": "Clone or copy Equicord user plugins into a local Equicord checkout, then build and inject.",
+  "type": "module",
+  "bin": {
+    "equicord-plugin-injector": "./src/cli.js",
+    "eupi": "./src/cli.js"
+  },
+  "scripts": {
+    "start": "node ./src/cli.js",
+    "ui": "node ./src/server.js",
+    "check": "node --check ./src/cli.js && node --check ./src/injector.js && node --check ./src/server.js"
+  },
+  "keywords": [
+    "equicord",
+    "userplugins",
+    "vencord",
+    "discord"
+  ],
+  "license": "MIT",
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
